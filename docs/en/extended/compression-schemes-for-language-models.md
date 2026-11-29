@@ -156,7 +156,42 @@ validate S on held-out O'
 
 Here anchors are a small set of human-confirmed data that prevent selection bias. Training can also add a term pulling the student's outputs toward $\phi$ in embedding space.
 
-### 4.5 Two Modes of Use
+### 4.5 Cleaning Scheme 1: Energy-Model Weighting
+
+Instead of deleting data, assign every general-data item a weight so that all data participate in training:
+
+- build an energy function $E_\phi(g)$ from the fingerprint, e.g. the negative log-likelihood $-\log p_\phi(g)$ or the distance to the fingerprint cluster center;
+- set weights $w(g) = \exp\big(-\beta E_\phi(g)\big)$ (or a softmax over relative ranks) and normalize them to $\tilde w(g)$;
+- the training objective becomes the weighted loss
+
+$$
+\mathcal{L}(\theta) = \sum_{g \in G} \tilde w(g)\, \ell(g; \theta)
+$$
+
+Data near the fingerprint gain weight; far data are down-weighted but never fully discarded.
+
+Pros:
+
+- no hard threshold; more stable than top-$q$ selection when data are scarce;
+- preserves diversity; borderline samples still participate at low weight;
+- consistent with importance weighting / density-ratio estimation: the ideal weight is $w(g) \propto p_T(g)/p_G(g)$; an energy model gives an unnormalized density, and the partition function cancels under normalization.
+
+Risks:
+
+- high-dimensional energy estimation is hard, and energy models train unstably;
+- **weight collapse**: a few samples dominate, the effective sample size drops, which is equivalent to training on a small subset;
+- the temperature $\beta$ needs calibration; monitor the effective sample size
+
+$$
+\mathrm{ESS} = \frac{(\sum_g w(g))^2}{\sum_g w(g)^2}
+$$
+
+and apply weight clipping and caps;
+- if the fingerprint estimate is biased, out-of-distribution samples are systematically down-weighted, i.e. useful data is systematically dropped.
+
+Engineering advice: first verify on a small scale that the energy ranking agrees with top-$q$ selection; monitor ESS and coverage; if needed, mix the weights with uniform weights ($\tilde w \leftarrow (1-\lambda)\tilde w + \lambda$) to avoid overfitting the fingerprint.
+
+### 4.6 Two Modes of Use
 
 - **Conditioning**: feed the fingerprint vector $\phi$ as a conditioning input (like a speaker embedding), directly influencing the output distribution;
 - **Data selection**: score the general corpus with $\phi$, select the teacher-like subset, and train the student on it.
@@ -206,7 +241,8 @@ Key experiments:
 - Data selection: DoReMi (Xie et al., 2023), DSIR (Xie et al., 2023);
 - Model extraction and fingerprinting: Tramèr et al. (2016), Adi et al. (2018), Maini et al. (2021);
 - Voiceprints and speaker embeddings: Snyder et al. (2018);
-- Watermarking: Kirchenbauer et al. (2023).
+- Watermarking: Kirchenbauer et al. (2023);
+- Energy models and importance weighting: LeCun et al. (2006), Du & Mordatch (2019), Sugiyama et al. (2012).
 
 ## 9. Roadmap
 
@@ -224,6 +260,7 @@ Key experiments:
 - [ ] Build few-shot teacher output sets
 - [ ] Implement the fingerprint discriminator
 - [ ] Compare conditioning vs data selection
+- [ ] Design cleaning scheme 2 (hard filtering, curriculum weighting, etc.)
 - [ ] Assess legal and ethical boundaries
 
 ## 11. Glossary
@@ -254,6 +291,9 @@ Key experiments:
 14. Maini, P., Yaghini, M., & Papernot, N. (2021). Dataset Inference: Ownership Resolution in Machine Learning. *ICLR 2021*.
 15. Snyder, D., Garcia-Romero, D., Sell, G., Povey, D., & Khudanpur, S. (2018). X-Vectors: Robust DNN Embeddings for Speaker Recognition. *ICASSP 2018*.
 16. Kirchenbauer, J., Geiping, J., Wen, Y., et al. (2023). A Watermark for Large Language Models. *ICML 2023*.
+17. LeCun, Y., Chopra, S., Hadsell, R., Ranzato, M., & Huang, F. (2006). A Tutorial on Energy-Based Learning. In *Predicting Structured Data*. MIT Press.
+18. Du, Y., & Mordatch, I. (2019). Implicit Generation and Modeling with Energy Based Models. *NeurIPS 2019*.
+19. Sugiyama, M., Suzuki, T., & Kanamori, T. (2012). *Density Ratio Estimation in Machine Learning*. Cambridge University Press.
 
 ## 13. Changelog
 
@@ -262,3 +302,4 @@ Key experiments:
 | 2026-11-29 | First draft: strong/weak approximation definitions, existing schemes, the unused-space observation, the few-shot teacher fingerprint scheme, and evaluation |
 | 2026-11-29 | v1.1: added 3.2–3.4 on the MoE cover explanation, the low-dimensional output distribution, and per-dimension discretization (finite fields/discrete rings) |
 | 2026-11-29 | v1.2: added 2.5 comparing the original information of distillation, quantization, and fingerprinting |
+| 2026-11-29 | v1.3: added 4.5 cleaning scheme 1 (energy-model weighting) and references on energy models and importance weighting |
