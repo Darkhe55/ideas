@@ -43,7 +43,9 @@ Structured/unstructured pruning (Han et al., 2015; SparseGPT, Frantar & Alistarh
 
 Distillation needs many queries, quantization needs a calibration set, pruning needs a retraining set. All assume **access to the teacher** or **sufficient data**. When only a few teacher outputs exist and the main asset is a general corpus, each scheme is missing a leg.
 
-## 3. Unused Space: Opportunity or Illusion?
+## 3. Manifold View: Unused Space, MoE, and Low-Dimensional Structure
+
+### 3.1 Unused Space: Opportunity or Illusion?
 
 In a bounded intermediate representation space, sigmoid/tanh outputs lie in $[0,1]$ or $[-1,1]$, softmax outputs lie on the probability simplex, and layer-normalized vectors lie near the unit sphere. Much of the activation seen by later layers is squeezed into a limited region.
 
@@ -53,6 +55,40 @@ Geometrically, point clouds in high-dimensional spaces usually concentrate near 
 - compression potential depends on the **intrinsic dimension**, not merely on "how big the space is".
 
 But one inference must be resisted: **"space unused" does not mean "free to compress"**. If the intrinsic dimension stays high and directions are not separable, compression loses information; only when low-dimensional structure exists and is task-relevant can the vacated directions be used safely.
+
+### 3.2 A Covering Explanation of MoE
+
+Under the manifold hypothesis, data lie on a low-dimensional manifold $\mathcal{M}$. To represent all of $\mathcal{M}$, the standard approach is not a single global coordinate chart but an **open cover** $\{U_i\}$: each region $U_i$ carries a local coordinate $\varphi_i: U_i \to \mathbb{R}^d$, and adjacent regions are glued on overlaps by **transition functions** $\varphi_j \circ \varphi_i^{-1}$.
+
+A large dense model can be viewed as learning a global function on the whole manifold. When it is split into experts (MoE), each expert owns a region and its local coordinates; the router is the decision "which chart does this input fall into", and shared representations/gating between experts play the role of transition functions. Hence:
+
+- MoE is not merely divide-and-conquer but a discretization of the manifold cover: the number of experts corresponds to the cover's granularity;
+- insufficient overlap makes expert switches discontinuous (two experts give different answers near the same input), requiring shared layers, smooth routing, or transition functions;
+- too fine a cover under-trains individual experts and amplifies routing errors.
+
+This also explains why MoE usually appears as "sparse activation": each token falls into a few charts, so there is no need to activate the whole cover.
+
+### 3.3 Low-Dimensional Structure of the Output Distribution
+
+A language model's output is a $|\mathcal{V}|$-dimensional probability vector on the probability simplex.
+
+- If outputs are close to **uniform**, the model has learned almost no discriminative information — training is ineffective or capacity is wasted;
+- if outputs are **far from uniform**, many components must be near zero; these near-zero components carry no data direction and can be seen as **normals** to the manifold.
+
+The effective output therefore lies in a low-dimensional subset (an approximate sub-simplex) rather than filling the whole $(|\mathcal{V}|-1)$-simplex. This gives another compression argument: low-rank output layers, sparse activation, adaptive softmax, and top-$k$ truncation can all exploit this structure.
+
+Caution: near-zero components are not exactly zero, and long-tail/calibration information may hide in small probabilities; "far from uniform" does not automatically imply "linearly low-dimensional" — verify with singular-value spectra and effective rank.
+
+### 3.4 Per-Dimension Discretization: Finite Fields and Discrete Rings
+
+The discussion above reduces dimensions (low rank, sparsity, covers). Another route is **reducing the value space along a single dimension**: if a dimension's data lie on a discrete set of points (quantized weights, discrete features, finite states), there is no need to parameterize it over the whole real line $\mathbb{R}$; a finite field $\mathbb{F}_q$ or a discrete ring $\mathbb{Z}/n\mathbb{Z}$ suffices.
+
+- quantization is the special case: restrict continuous values to $2^b$ grid points;
+- arithmetic becomes modular, making storage and compute cheaper;
+- the price is discretization error: the model function after discretization must still approximate the original (with an error bound); otherwise it degrades to weak approximation or distortion;
+- the precondition is that the dimension is intrinsically discrete or the quantization error is acceptable; otherwise systematic bias is introduced.
+
+This replaces "continuous parameters" with a "finite alphabet", complementing the cover view: covers manage dimensions, discretization manages the alphabet size of a single dimension.
 
 ## 4. A Third Scheme: Few-Shot Teacher Fingerprint
 
@@ -208,3 +244,4 @@ Key experiments:
 | Date | Change |
 | --- | --- |
 | 2026-11-29 | First draft: strong/weak approximation definitions, existing schemes, the unused-space observation, the few-shot teacher fingerprint scheme, and evaluation |
+| 2026-11-29 | v1.1: added 3.2–3.4 on the MoE cover explanation, the low-dimensional output distribution, and per-dimension discretization (finite fields/discrete rings) |
