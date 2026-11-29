@@ -38,6 +38,8 @@ Treat each computational unit as a node:
 
 A standard MLP has only 0- and 1-dimensional structure: nodes and edges.
 
+This refers to the **explicit parameter structure**. Depth composition can produce higher-order terms implicitly at the function level; the two are not contradictory (see 3.3).
+
 ### 2.2 Function-Expansion View
 
 Treat the network output as a function $f(x)$ of the input $x$ and expand it near the origin:
@@ -149,7 +151,7 @@ Computation in a neural network is ordered: $W^{(l)}$ and $W^{(l+1)}$ do not com
 Consequences:
 
 - using cohomology classes as the weight representation requires extra order encoding (directed complexes, path complexes, operads, or higher-categorical structures; Grigor'yan et al., 2014; May, 1972);
-- an order-preserving representation is generally larger than the abelian quotient, so **matching the same precision may require more parameters** than the homology compression estimate;
+- an order-preserving representation is generally larger than the abelian quotient, so **matching the same precision may require more parameters** than the cohomology compression estimate;
 - the decay assumption in Section 5 applies to weights after homological compression and does not directly imply that the original network parameters compress.
 
 ## 5. Hilbert Space and the Decay Assumption
@@ -197,7 +199,7 @@ These are intuitions, not proofs, and they do not rule out complementary, incomp
 
 A distinction matters here: truncated to finite order, the space is finite-dimensional and automatically complete; this section discusses the infinite-order limit, or embedding the weights into a function space (e.g. a Sobolev space).
 
-The derivation above assumes $\mathcal{H}$ is a "nice" space: complete, bounded, separable, with a well-behaved norm. This need not hold in practice:
+The truncation bound in 5.2 uses only finite orders; but when $K \to \infty$ or the weights are embedded into a function space, the derivation assumes $\mathcal{H}$ is a "nice" space: complete, bounded, separable, with a well-behaved norm. This need not hold in practice:
 
 - **Completeness**: only complete inner-product spaces are Hilbert spaces; if we take a direct sum of finitely many cochain spaces and then a limit, we must complete it first, or Cauchy sequences may have no limit and the truncation bound loses meaning;
 - **Boundedness**: weight spaces are usually unbounded (norms can be arbitrarily large); convergence and generalization require extra constraints (weight decay, spectral-norm bounds, compactness assumptions);
@@ -334,3 +336,4 @@ Success criterion: on at least one task, a small $K$ (e.g. $K \le 3$) matches th
 | 2026-11-28 | v1.2: added 3.3 on implicit higher-order information in depth and low-order loss, explaining how residual/U-Net structures preserve low-order information; added the P5 structure-comparison experiment |
 | 2026-11-28 | v1.3: corrected the claim — high- and low-order information may be complementary, and low-order compression of high-order weights is only a conditional hypothesis; added 5.5 |
 | 2026-11-28 | Review: corrected the Hodge decomposition to "exact ⊕ harmonic ⊕ coexact", clarified the finite/infinite-order completeness distinction, and added references |
+| 2026-11-30 | Review: distinguished explicit parameter structure from implicit higher order (2.1/3.3); clarified finite vs infinite order in 5.4; unified the cohomology wording in 2/4.3/5.5 |

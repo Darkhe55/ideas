@@ -124,7 +124,7 @@ $$
 1. 对任意 $P \in \mathcal{F}(S, T)$，都有 $P(\operatorname{aff}(S)) = P(\operatorname{aff}(T))$；
 2. 对任意顶点子集 $U$，$|U| > k+1$，只要 $S \nsubseteq U$ 且 $T \nsubseteq U$，就存在 $P \in \mathcal{F}(S, T)$ 使得 $P(\operatorname{aff}(U)) \ne P(\operatorname{aff}(S))$。
 
-> 说明：条件 $|S| > k+1$ 保证投影到 $\mathbb{R}^k$ 时不超过子单形的维数，同时给构造留出足够顶点。这里的“投影”指到低维空间的线性映射，不要求是幂等投影。排除 $S \subseteq U$ 或 $T \subseteq U$ 是必要的：这两种情况下 $P(\operatorname{aff}(U)) \supseteq P(\operatorname{aff}(S))$，而所有像都落在 $\mathbb{R}^k$ 里，像必然相等（见 4.4）。
+> 说明：条件 $|S| > k+1$ 保证投影到 $\mathbb{R}^k$ 时不超过子单形的维数，同时给构造留出足够顶点。这里的“投影”指到低维空间的线性映射，不要求是幂等投影。排除 $S \subseteq U$ 或 $T \subseteq U$ 是必要的：这两种情况下 $P(\operatorname{aff}(U)) \supseteq P(\operatorname{aff}(S))$，而所有像都落在 $\mathbb{R}^k$ 里，像必然相等（见 4.4）。另外，这里的“像相等”是**仿射像的精确重合**，不是 §2 的 Procrustes 距离或 CKA 相似度；命题服务于“几何相似不足以承载语义区分”的零模型直觉，不能直接当作真实 KV 形状的结论（见 §7 的适用边界）。
 
 ### 4.3 构造与证明
 
@@ -151,7 +151,7 @@ $$
 \pi_S(s^*) = \pi_T(t^*) = q^*,
 $$
 
-并让 $S$ 中其余元素、$T$ 中其余元素、以及 $S \cup T$ 外的顶点都映到 $Q \setminus \{q^*\}$。这是可行的满射：$q^*$ 已有原像 $s^*, t^*$，其余 $k$ 个顶点由 $S \setminus \{s^*\}$（至少 $k$ 个元素）覆盖。
+并让 $S$ 中其余元素、$T$ 中其余元素、以及 $S \cup T$ 外的顶点都映到 $Q \setminus \{q^*\}$。这是可行的满射：$q^*$ 已有原像 $s^*, t^*$，其余 $k$ 个顶点由 $S \setminus \{s^*\}$（至少 $k+1$ 个元素）覆盖。
 
 于是 $U$ 中来自 $S$ 或 $T$ 的顶点都不会映到 $q^*$（它们不是 $s^*, t^*$），$U$ 的其余顶点也被安排避开 $q^*$。因此 $P(\operatorname{aff}(U))$ 不包含 $q^*$，而 $P(\operatorname{aff}(S)) = \operatorname{aff}(Q)$ 包含 $q^*$，两者不等。$\square$
 
@@ -262,3 +262,4 @@ $$
 | --- | --- |
 | 2026-11-28 | 初稿：形状观察、单形唯一性、投影族命题与 Transformer 启示 |
 | 2026-11-28 | 校订：把“无先验”形式化为置换对称；补充“投影”与零模型边界说明；补引表示几何与编码理论文献 |
+| 2026-11-30 | 校订：说明命题 2 的“像相等”是仿射像精确重合而非 Procrustes/CKA；构造中改为“至少 k+1 个元素” |

@@ -57,7 +57,7 @@ Line up the "information sources" of the three schemes ("training-set informatio
 - quantization uses only training-set information already frozen in the weights and introduces no new teacher information; the calibration set restores accuracy and adds no teacher signal;
 - fingerprint sits between the two: training-set information is used as usual, but on the teacher side only a fingerprint extracted from a few outputs, a low-dimensional signal approximating the "full distribution", so it usually achieves only weak approximation.
 
-> "Amount of information" here is a qualitative comparison. A rigorous comparison requires defining mutual information or description length, and depends on the implementation and sampling protocol.
+> "Amount of information" here is a qualitative comparison. A rigorous comparison requires defining mutual information or description length, and depends on the implementation and sampling protocol. "Complete" in the table is also relative: model weights are only a lossy summary of the training set; the point is whether the source includes teacher signal, not completeness in bits.
 
 ## 3. Manifold View: Unused Space, MoE, and Low-Dimensional Structure
 
@@ -76,7 +76,7 @@ But one inference must be resisted: **"space unused" does not mean "free to comp
 
 Under the manifold hypothesis, data lie on a low-dimensional manifold $\mathcal{M}$. To represent all of $\mathcal{M}$, the standard approach is not a single global coordinate chart but an **open cover** $\{U_i\}$: each region $U_i$ carries a local coordinate $\varphi_i: U_i \to \mathbb{R}^d$, and adjacent regions are glued on overlaps by **transition functions** $\varphi_j \circ \varphi_i^{-1}$.
 
-A large dense model can be viewed as learning a global function on the whole manifold. When it is split into experts (MoE), each expert owns a region and its local coordinates; the router is the decision "which chart does this input fall into", and shared representations/gating between experts play the role of transition functions. Hence:
+A large dense model can be viewed as learning a global function on the whole manifold. When it is split into experts (MoE), each expert owns a region and its local coordinates; the router is the decision "which chart does this input fall into", and shared representations/gating between experts play the role of transition functions. This borrows the structure of a cover as an analogy, not an exact decomposition: MoE experts are trained jointly, not obtained by mechanically cutting a dense model. Hence:
 
 - MoE is not merely divide-and-conquer but a discretization of the manifold cover: the number of experts corresponds to the cover's granularity;
 - insufficient overlap makes expert switches discontinuous (two experts give different answers near the same input), requiring shared layers, smooth routing, or transition functions;
@@ -143,7 +143,7 @@ Controls: generate comparison outputs from the same prompt distribution; stratif
 
 ### 4.4 Efficient Sampling: Breadth, Densification, and Curvature
 
-Fingerprint quality depends on which regions of the teacher's behavior the samples cover. With few queries, sampling should satisfy two things at once:
+Fingerprint quality depends on which regions of the teacher's behavior the samples cover. Sampling can be one-shot or active: each round uses the samples so far to choose the next queries. With few queries, sampling should satisfy two things at once:
 
 1. **Breadth**: cover different topics, languages, lengths, and difficulties, so the fingerprint does not reflect only one kind of prompt;
 2. **Densification**: increase sampling density in the domain that needs specialization (the target application or the teacher's strength) to obtain detail.
@@ -165,9 +165,9 @@ Two implementation routes:
 
 Caveat: curvature estimated from few points is noisy, and Ricci flow on point clouds is not cheap; this is a heuristic. First verify on a small scale whether "curvature-deviation weighting" saves more queries than uniform/stratified sampling before committing to Ricci flow.
 
-### 4.5 Data Selection and Training
+### 4.5 Data Selection and Training (Hard Selection)
 
-A feasible pipeline:
+A feasible hard-selection pipeline:
 
 ```
 φ ← Fingerprint(O)                    # output embeddings + discriminator score
@@ -182,7 +182,7 @@ Here anchors are a small set of human-confirmed data that prevent selection bias
 
 ### 4.6 Cleaning Scheme 1: Energy-Model Weighting
 
-Instead of deleting data, assign every general-data item a weight so that all data participate in training:
+In contrast to the hard selection of 4.5, this is a soft-weighting scheme: instead of deleting data, assign every general-data item a weight so that all data participate in training:
 
 - build an energy function $E_\phi(g)$ from the fingerprint, e.g. the negative log-likelihood $-\log p_\phi(g)$ or the distance to the fingerprint cluster center;
 - set weights $w(g) = \exp\big(-\beta E_\phi(g)\big)$ (or a softmax over relative ranks) and normalize them to $\tilde w(g)$;
@@ -333,3 +333,4 @@ Key experiments:
 | 2026-11-29 | v1.2: added 2.5 comparing the original information of distillation, quantization, and fingerprinting |
 | 2026-11-29 | v1.3: added cleaning scheme 1 (energy-model weighting) and references on energy models and importance weighting |
 | 2026-11-29 | v1.4: added 4.4 efficient sampling (breadth, densification, curvature weighting, Ricci flow), renumbered 4.4–4.6 to 4.5–4.7; added discrete-curvature references |
+| 2026-11-30 | Review: "complete" made a relative statement; MoE cover marked as an analogy; 4.5/4.6 marked as parallel hard-selection and soft-weighting schemes; 4.4 notes active sampling |

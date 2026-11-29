@@ -69,7 +69,7 @@ There are two ways to fight it:
 
 The second route is the subject of the kinematics example below.
 
-## 4. Kinematics Example: Position First or Velocity First?
+## 4. Kinematics Example: Position First or Velocity First? The Key Is Whether Step 2 Reuses the New Value
 
 Take the one-dimensional harmonic oscillator with Hamiltonian $H(q,p)=\tfrac{1}{2}(q^2+p^2)$ and equations
 
@@ -109,7 +109,7 @@ Both are **symplectic Euler**. They preserve the symplectic structure, so energy
 | Symplectic Euler (position first) | new position | yes | bounded oscillation |
 | Symplectic Euler (velocity first) | new velocity | yes | bounded oscillation |
 
-The user's observation that "computing position change first vs velocity change first gives a larger trajectory gap" essentially lives here: **the difference is not which one is computed first, but whether the second step uses the freshly updated variable**. If it does, the scheme matches the Hamiltonian structure and accumulates no drift; if both steps use old values, it is explicit Euler, and errors add up.
+The user's observation that "computing position change first vs velocity change first gives a larger trajectory gap" essentially lives here: **the difference is not which one is computed first, but whether the second step uses the freshly updated variable**. If it does, the scheme matches the Hamiltonian structure and accumulates no drift; if both steps use old values, it is explicit Euler, and errors add up. Hence "only one update order satisfies Hamiltonian mechanics" is not accurate: both symplectic Euler variants preserve structure; the genuinely non-structure-preserving scheme is explicit Euler, which uses old values in both steps.
 
 ### 4.3 Mapping Back to Deep Learning
 
@@ -121,7 +121,7 @@ The user's observation that "computing position change first vs velocity change 
 ## 5. Concrete Implications for Sequence Models
 
 1. **Errors accumulate**: autoregressive rollout is long-time integration; small per-step errors get amplified (exposure bias). Teacher forcing in training and self-generation at inference create a distribution shift — a mismatch between the field and the coordinates.
-2. **Coordinate choice affects stability**: predicting deltas, residuals, or velocities is often more stable than predicting absolutes; this is the same origin as "velocity first, then position" in the symplectic scheme.
+2. **Coordinate choice affects stability**: predicting deltas, residuals, or velocities is often more stable than predicting absolutes; this is the same origin as "the second step reuses the new value" in the symplectic scheme.
 3. **Structure before capacity**: on long-horizon prediction, models that preserve symplectic/energy structure may be more stable than larger models that do not.
 4. **Step count is compute**: Euler steps correspond to inference steps; a substitute field lets the same number of steps go farther (flow matching, consistency, shortcut).
 
@@ -196,3 +196,4 @@ The user's observation that "computing position change first vs velocity change 
 | Date | Change |
 | --- | --- |
 | 2026-11-30 | First draft: the analogy from vector fields/Euler's method to autoregressive sequence prediction, substitute fields, the kinematics example, and the experiment plan |
+| 2026-11-30 | Review: clarified that both symplectic Euler variants preserve structure and "only one satisfies Hamiltonian mechanics" is inaccurate; 5.2 now says "step 2 reuses the new value" |

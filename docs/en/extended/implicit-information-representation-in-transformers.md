@@ -124,7 +124,7 @@ of dimension $|S| - 1$.
 1. for every $P \in \mathcal{F}(S, T)$, $P(\operatorname{aff}(S)) = P(\operatorname{aff}(T))$;
 2. for any vertex subset $U$ with $|U| > k+1$, if $S \nsubseteq U$ and $T \nsubseteq U$, then some $P \in \mathcal{F}(S, T)$ satisfies $P(\operatorname{aff}(U)) \ne P(\operatorname{aff}(S))$.
 
-> Note: $|S| > k+1$ ensures that projecting into $\mathbb{R}^k$ does not exceed the sub-simplex dimension and leaves enough vertices for the construction. Here "projection" means a linear map into a lower-dimensional space, not necessarily an idempotent projection. Excluding $S \subseteq U$ or $T \subseteq U$ is necessary: in these cases $P(\operatorname{aff}(U)) \supseteq P(\operatorname{aff}(S))$, and all images lie in $\mathbb{R}^k$, so the images must coincide (see 4.4).
+> Note: $|S| > k+1$ ensures that projecting into $\mathbb{R}^k$ does not exceed the sub-simplex dimension and leaves enough vertices for the construction. Here "projection" means a linear map into a lower-dimensional space, not necessarily an idempotent projection. Excluding $S \subseteq U$ or $T \subseteq U$ is necessary: in these cases $P(\operatorname{aff}(U)) \supseteq P(\operatorname{aff}(S))$, and all images lie in $\mathbb{R}^k$, so the images must coincide (see 4.4). Also, "images coincide" here means **exact coincidence of affine images**, not the Procrustes distance or CKA similarity of §2; the proposition serves the zero-model intuition that geometric similarity is insufficient to carry semantic distinctions, and is not a direct claim about real KV shapes (see the scope caveat in §7).
 
 ### 4.3 Construction and Proof
 
@@ -151,7 +151,7 @@ $$
 \pi_S(s^*) = \pi_T(t^*) = q^*,
 $$
 
-and map the remaining elements of $S$, the remaining elements of $T$, and vertices outside $S \cup T$ into $Q \setminus \{q^*\}$. This is a valid surjection: $q^*$ already has preimages $s^*, t^*$, and the other $k$ vertices are covered by $S \setminus \{s^*\}$ (at least $k$ elements).
+and map the remaining elements of $S$, the remaining elements of $T$, and vertices outside $S \cup T$ into $Q \setminus \{q^*\}$. This is a valid surjection: $q^*$ already has preimages $s^*, t^*$, and the other $k$ vertices are covered by $S \setminus \{s^*\}$ (at least $k+1$ elements).
 
 Then no vertex of $U$ coming from $S$ or $T$ maps to $q^*$ (they are not $s^*, t^*$), and the remaining vertices of $U$ are also arranged to avoid $q^*$. Hence $P(\operatorname{aff}(U))$ does not contain $q^*$, while $P(\operatorname{aff}(S)) = \operatorname{aff}(Q)$ does; they differ. $\square$
 
@@ -262,3 +262,4 @@ Training gradually sculpts the prior-free simplex geometry into a layered shape:
 | --- | --- |
 | 2026-11-28 | First draft: shape observation, simplex uniqueness, the projection-family proposition, and implications for Transformers |
 | 2026-11-28 | Review: formalized "prior-free" as permutation symmetry; clarified "projection" and the zero-model boundary; added references on representation geometry and coding theory |
+| 2026-11-30 | Review: clarified that "images coincide" in Proposition 2 means exact coincidence of affine images, not Procrustes/CKA; fixed the construction to "at least k+1 elements" |

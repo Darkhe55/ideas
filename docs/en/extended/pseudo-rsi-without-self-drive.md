@@ -79,6 +79,8 @@ Standards should be explicit, checkable, and versioned:
 
 ### 4.2 Three Sub-loops
 
+These three sub-loops correspond to the last three of the four parts in §2: humans set the standard, the model carries out execution and judgment, and training updates the parameters.
+
 | Loop | What it does | Human role |
 | --- | --- | --- |
 | Data loop | the model retrieves/generates/filters corpora and builds training sets | spot-check sources and quality |
@@ -223,3 +225,4 @@ Key experiments:
 | Date | Change |
 | --- | --- |
 | 2026-11-28 | First draft: pseudo-RSI positioning, judgment/execution separation precondition, standard-driven loop, trajectory contamination and stopping bias, defects and evaluation |
+| 2026-11-30 | Review: added the correspondence between the three sub-loops and the four parts in §2 |
