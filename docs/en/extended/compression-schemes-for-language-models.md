@@ -43,6 +43,22 @@ Structured/unstructured pruning (Han et al., 2015; SparseGPT, Frantar & Alistarh
 
 Distillation needs many queries, quantization needs a calibration set, pruning needs a retraining set. All assume **access to the teacher** or **sufficient data**. When only a few teacher outputs exist and the main asset is a general corpus, each scheme is missing a leg.
 
+### 2.5 Comparing the Original Information
+
+Line up the "information sources" of the three schemes ("training-set information" means the corpus already absorbed by the object being compressed; "teacher information" means the extra signal carried by teacher outputs):
+
+| Scheme | Training-set information | Teacher information | Form | Cost |
+| --- | --- | --- | --- | --- |
+| Distillation | complete | the teacher's full output distributions | dense soft labels | high (many queries) |
+| Quantization | complete (baked into the weights) | none (calibration set only) | weight precision | low |
+| Fingerprint | complete (general corpus/model) | teacher fingerprint (statistics of few outputs) | sparse, low-dimensional signal | medium (few queries) |
+
+- Distillation has the most information: beyond the training set it obtains the teacher's full distribution over many inputs, so it comes closest to strong approximation;
+- quantization uses only training-set information already frozen in the weights and introduces no new teacher information; the calibration set restores accuracy and adds no teacher signal;
+- fingerprint sits between the two: training-set information is used as usual, but on the teacher side only a fingerprint extracted from a few outputs, a low-dimensional signal approximating the "full distribution", so it usually achieves only weak approximation.
+
+> "Amount of information" here is a qualitative comparison. A rigorous comparison requires defining mutual information or description length, and depends on the implementation and sampling protocol.
+
 ## 3. Manifold View: Unused Space, MoE, and Low-Dimensional Structure
 
 ### 3.1 Unused Space: Opportunity or Illusion?
@@ -245,3 +261,4 @@ Key experiments:
 | --- | --- |
 | 2026-11-29 | First draft: strong/weak approximation definitions, existing schemes, the unused-space observation, the few-shot teacher fingerprint scheme, and evaluation |
 | 2026-11-29 | v1.1: added 3.2–3.4 on the MoE cover explanation, the low-dimensional output distribution, and per-dimension discretization (finite fields/discrete rings) |
+| 2026-11-29 | v1.2: added 2.5 comparing the original information of distillation, quantization, and fingerprinting |
