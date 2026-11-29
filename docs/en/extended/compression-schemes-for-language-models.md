@@ -141,7 +141,31 @@ Confounders to control:
 
 Controls: generate comparison outputs from the same prompt distribution; stratify $O$ by topic/length/difficulty; report fingerprint stability on held-out prompts.
 
-### 4.4 Data Selection and Training
+### 4.4 Efficient Sampling: Breadth, Densification, and Curvature
+
+Fingerprint quality depends on which regions of the teacher's behavior the samples cover. With few queries, sampling should satisfy two things at once:
+
+1. **Breadth**: cover different topics, languages, lengths, and difficulties, so the fingerprint does not reflect only one kind of prompt;
+2. **Densification**: increase sampling density in the domain that needs specialization (the target application or the teacher's strength) to obtain detail.
+
+A geometric intuition: view the sampled input-output embeddings as a point cloud and fill it with edges, faces, and higher-dimensional simplices to form a complex approximating the data manifold. The manifold's curvature determines the local sampling density that should be expected:
+
+- **positive-curvature** regions (e.g., a sphere) place points closer together, neighborhoods close up quickly, and a few points determine the local shape;
+- **negative-curvature** regions (e.g., hyperbolic space) expand neighborhoods exponentially, requiring more neighbors to pin down the local structure.
+
+One can therefore weight sampling by the deviation between the sampled distribution and the curvature expectation:
+
+- upweight regions that violate the relation above: too sparse where curvature is positive, or too few neighbors where curvature is negative;
+- downweight regions already satisfied, to avoid redundant sampling.
+
+Two implementation routes:
+
+- **weighted sampling**: estimate local density and curvature proxies (Ollivier-Ricci or Forman-Ricci) on a kNN graph, convert the deviation into sampling probabilities, and draw prompts accordingly in the next round;
+- **Ricci flow heuristic**: run discrete Ricci flow on the complex to adjust edge weights and equalize curvature; locations where curvature remains extreme or metric distortion is large become the next round's priority sampling locations.
+
+Caveat: curvature estimated from few points is noisy, and Ricci flow on point clouds is not cheap; this is a heuristic. First verify on a small scale whether "curvature-deviation weighting" saves more queries than uniform/stratified sampling before committing to Ricci flow.
+
+### 4.5 Data Selection and Training
 
 A feasible pipeline:
 
@@ -156,7 +180,7 @@ validate S on held-out O'
 
 Here anchors are a small set of human-confirmed data that prevent selection bias. Training can also add a term pulling the student's outputs toward $\phi$ in embedding space.
 
-### 4.5 Cleaning Scheme 1: Energy-Model Weighting
+### 4.6 Cleaning Scheme 1: Energy-Model Weighting
 
 Instead of deleting data, assign every general-data item a weight so that all data participate in training:
 
@@ -191,7 +215,7 @@ and apply weight clipping and caps;
 
 Engineering advice: first verify on a small scale that the energy ranking agrees with top-$q$ selection; monitor ESS and coverage; if needed, mix the weights with uniform weights ($\tilde w \leftarrow (1-\lambda)\tilde w + \lambda$) to avoid overfitting the fingerprint.
 
-### 4.6 Two Modes of Use
+### 4.7 Two Modes of Use
 
 - **Conditioning**: feed the fingerprint vector $\phi$ as a conditioning input (like a speaker embedding), directly influencing the output distribution;
 - **Data selection**: score the general corpus with $\phi$, select the teacher-like subset, and train the student on it.
@@ -242,7 +266,8 @@ Key experiments:
 - Model extraction and fingerprinting: Tramèr et al. (2016), Adi et al. (2018), Maini et al. (2021);
 - Voiceprints and speaker embeddings: Snyder et al. (2018);
 - Watermarking: Kirchenbauer et al. (2023);
-- Energy models and importance weighting: LeCun et al. (2006), Du & Mordatch (2019), Sugiyama et al. (2012).
+- Energy models and importance weighting: LeCun et al. (2006), Du & Mordatch (2019), Sugiyama et al. (2012);
+- Discrete curvature and Ricci flow: Ollivier (2009), Forman (2003), Ni et al. (2019).
 
 ## 9. Roadmap
 
@@ -261,6 +286,7 @@ Key experiments:
 - [ ] Implement the fingerprint discriminator
 - [ ] Compare conditioning vs data selection
 - [ ] Design cleaning scheme 2 (hard filtering, curriculum weighting, etc.)
+- [ ] Design curvature-driven sampling strategies
 - [ ] Assess legal and ethical boundaries
 
 ## 11. Glossary
@@ -294,6 +320,9 @@ Key experiments:
 17. LeCun, Y., Chopra, S., Hadsell, R., Ranzato, M., & Huang, F. (2006). A Tutorial on Energy-Based Learning. In *Predicting Structured Data*. MIT Press.
 18. Du, Y., & Mordatch, I. (2019). Implicit Generation and Modeling with Energy Based Models. *NeurIPS 2019*.
 19. Sugiyama, M., Suzuki, T., & Kanamori, T. (2012). *Density Ratio Estimation in Machine Learning*. Cambridge University Press.
+20. Ollivier, Y. (2009). Ricci Curvature of Markov Chains on Metric Spaces. *Journal of Functional Analysis*, 256(3).
+21. Forman, R. (2003). Bochner's Method for Cell Complexes and Combinatorial Ricci Curvature. *Discrete & Computational Geometry*, 29(3).
+22. Ni, C.-C., Lin, Y.-Y., Luo, F., & Gao, J. (2019). Community Detection on Networks with Ricci Flow. *Scientific Reports*, 9.
 
 ## 13. Changelog
 
@@ -302,4 +331,5 @@ Key experiments:
 | 2026-11-29 | First draft: strong/weak approximation definitions, existing schemes, the unused-space observation, the few-shot teacher fingerprint scheme, and evaluation |
 | 2026-11-29 | v1.1: added 3.2–3.4 on the MoE cover explanation, the low-dimensional output distribution, and per-dimension discretization (finite fields/discrete rings) |
 | 2026-11-29 | v1.2: added 2.5 comparing the original information of distillation, quantization, and fingerprinting |
-| 2026-11-29 | v1.3: added 4.5 cleaning scheme 1 (energy-model weighting) and references on energy models and importance weighting |
+| 2026-11-29 | v1.3: added cleaning scheme 1 (energy-model weighting) and references on energy models and importance weighting |
+| 2026-11-29 | v1.4: added 4.4 efficient sampling (breadth, densification, curvature weighting, Ricci flow), renumbered 4.4–4.6 to 4.5–4.7; added discrete-curvature references |
