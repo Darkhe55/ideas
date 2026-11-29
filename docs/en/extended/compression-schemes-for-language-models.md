@@ -1,0 +1,210 @@
+# Compression Schemes for Language Models (Extended)
+
+> Stage: **In Progress** (~8 pages) · Status: **WIP** · Last updated: 2026-11-29
+> Language: [中文](../../扩展中途版/语言模型的压缩方案.md) · English
+
+## 1. The Problem
+
+Replacing a trained large model with a smaller one usually has two acceptance criteria:
+
+- **Strong-approximation compression**: within the input range the application actually sees, the small model's outputs match the large model's exactly (or with negligible error), including slightly generalized equivalent outputs;
+- **Weak-approximation compression**: outputs need not match word for word, but are semantically or effectively equivalent (e.g. identical top-$k$ sequences, or weaker downstream metrics).
+
+Formally, let the teacher be $T$, the student $S$, and the application input range $R$ (a set or distribution of real inputs):
+
+- strong: $\forall x \in R,\ d\big(T(x), S(x)\big) \le \varepsilon$, with the same bound on a small neighborhood outside $R$;
+- weak: $\forall x \in R,\ T(x) \sim S(x)$, where $\sim$ is an equivalence relation (same top-$k$ set, semantic equivalence, same task metric, etc.).
+
+One boundary must be stated first: **exact agreement on a continuous input space is usually unattainable**. A finite-parameter model cannot reproduce another model pointwise on uncountably many inputs; strong approximation must be stated as "agreement on a given discrete input set or within a tolerance". This also delimits its use: offline settings, finite input spaces, or error-tolerant applications.
+
+## 2. Existing Schemes
+
+### 2.1 Distillation
+
+The teacher provides output distributions on many inputs, and the student optimizes directly toward them (Hinton et al., 2015; sequence-level distillation, Kim & Rush, 2016).
+
+- Pro: the target is a distribution, so the information per query is high;
+- Cost: many "input–teacher output" pairs are needed, and querying the teacher is expensive;
+- Position: between strong and weak — it fits the distribution in theory, but with limited student capacity it usually achieves weak approximation.
+
+### 2.2 Quantization
+
+Reduce inference precision (INT8/INT4, mixed precision) while preserving semantics (Jacob et al., 2018; GPTQ, Frantar et al., 2023; AWQ, Lin et al., 2024).
+
+- Small impact: may be treated as strong approximation;
+- Large impact: only weak approximation;
+- Requires calibration data, but usually does not require querying the teacher.
+
+### 2.3 Pruning, Low Rank, and Early Exit
+
+Structured/unstructured pruning (Han et al., 2015; SparseGPT, Frantar & Alistarh, 2023), low-rank factorization, layer skipping and early exit. They typically need retraining or calibration, with data needs between distillation and quantization.
+
+### 2.4 Summary: Shared Precondition
+
+Distillation needs many queries, quantization needs a calibration set, pruning needs a retraining set. All assume **access to the teacher** or **sufficient data**. When only a few teacher outputs exist and the main asset is a general corpus, each scheme is missing a leg.
+
+## 3. Unused Space: Opportunity or Illusion?
+
+In a bounded intermediate representation space, sigmoid/tanh outputs lie in $[0,1]$ or $[-1,1]$, softmax outputs lie on the probability simplex, and layer-normalized vectors lie near the unit sphere. Much of the activation seen by later layers is squeezed into a limited region.
+
+Geometrically, point clouds in high-dimensional spaces usually concentrate near a low-dimensional manifold (the manifold hypothesis), leaving most directions "empty". This suggests:
+
+- quantization, low rank, and sparsification can drop low-energy directions;
+- compression potential depends on the **intrinsic dimension**, not merely on "how big the space is".
+
+But one inference must be resisted: **"space unused" does not mean "free to compress"**. If the intrinsic dimension stays high and directions are not separable, compression loses information; only when low-dimensional structure exists and is task-relevant can the vacated directions be used safely.
+
+## 4. A Third Scheme: Few-Shot Teacher Fingerprint
+
+### 4.1 Motivation: The Voiceprint Analogy
+
+Speaker recognition extracts a speaker embedding from a few utterances and uses it for identification or conditioned generation. A language model could have an analogous mechanism: extract a "teacher fingerprint" from a few outputs, then use it to condition generation or to filter and clean a general corpus, training the student in the teacher's direction.
+
+### 4.2 Problem Definition
+
+Given:
+
+- a teacher $T$ trained on an **unknown dataset** $D_T$;
+- only a few outputs $O = \{(x_i, y_i)\}_{i=1}^{m}$ of $T$, with $m$ small (tens to thousands), insufficient for distillation;
+- a general corpus $G$ (large) and a general model $M$.
+
+Goal: obtain a smaller student $S$ that approximates $T$ on the application range $R$ (strongly or weakly), or first use the fingerprint to classify and clean $G$.
+
+Key difficulty: $O$ is only a projection of $T$ onto some input distribution and may expose only part of its behavior; the fingerprint may capture the prompts and topics rather than the teacher itself.
+
+### 4.3 Fingerprint Extraction
+
+Usable fingerprint signals:
+
+- mean and covariance of output embeddings (style, length, structure);
+- token distribution, formatting, refusal patterns, reasoning style;
+- a discriminator $C$ trained to distinguish "teacher outputs" from "general-model outputs", whose score measures fingerprint strength;
+- perplexity / likelihood-ratio features: relative likelihood of teacher outputs under candidate models.
+
+Confounders to control:
+
+- input distribution: if the prompts in $O$ are narrow, the fingerprint may just be "this topic";
+- sampling parameters: temperature, top-$p$, and length limits all change the output distribution;
+- prompt and system messages: may be mistaken for teacher traits.
+
+Controls: generate comparison outputs from the same prompt distribution; stratify $O$ by topic/length/difficulty; report fingerprint stability on held-out prompts.
+
+### 4.4 Data Selection and Training
+
+A feasible pipeline:
+
+```
+φ ← Fingerprint(O)                    # output embeddings + discriminator score
+for g in G:
+    s(g) ← score(g; φ)                # similarity to the fingerprint
+G_T ← top-q(G, s)                     # teacher-like general data
+S ← train(S0, G_T ∪ anchors)          # pre-training / post-training
+validate S on held-out O'
+```
+
+Here anchors are a small set of human-confirmed data that prevent selection bias. Training can also add a term pulling the student's outputs toward $\phi$ in embedding space.
+
+### 4.5 Two Modes of Use
+
+- **Conditioning**: feed the fingerprint vector $\phi$ as a conditioning input (like a speaker embedding), directly influencing the output distribution;
+- **Data selection**: score the general corpus with $\phi$, select the teacher-like subset, and train the student on it.
+
+Conditioning is closer to the voiceprint analogy but requires a model that supports conditional injection; data selection is easier to deploy but depends on teacher-like data actually existing in the corpus.
+
+## 5. Relation to Strong/Weak Compression
+
+- Fingerprint methods usually provide only **weak approximation**: they match distribution and style, not pointwise outputs;
+- strong compression becomes possible only when the fingerprint is used as a soft label and the teacher is queried on many in-distribution inputs;
+- strong compression requires a finite input range, a clear metric, and controlled error; weak compression allows top-$k$ agreement or semantic agreement.
+
+## 6. Evaluation
+
+| Dimension | Metric | Description |
+| --- | --- | --- |
+| Fidelity (strong) | pointwise agreement, logit distance, top-1 agreement | requires an explicit tolerance |
+| Fidelity (weak) | top-$k$ agreement, semantic similarity, downstream metrics | task-dependent |
+| Compression ratio | parameter/bit ratio | compare at equal fidelity |
+| Data efficiency | number of teacher outputs $m$ needed | lower is better |
+| Selection quality | precision/recall of selected data | verifiable if $D_T$ is known |
+| Robustness | prompt/topic/adversarial changes | is the fingerprint stable |
+
+Key experiments:
+
+- **E1**: few-shot fingerprint vs random selection vs full distillation, comparing fidelity and data volume;
+- **E2**: conditioning vs data selection, comparing implementation difficulty and effect;
+- **E3**: after controlling the prompt distribution, can the fingerprint still identify the teacher;
+- **E4**: compression-ratio vs fidelity curve;
+- **E5**: whether fingerprint-selected data is really teacher-like (checked on held-out data).
+
+## 7. Risks and Limitations
+
+- **Identifiability**: a few outputs may correspond to many teachers; the fingerprint need not be unique;
+- **Confounding**: prompts, topics, and sampling parameters contaminate the fingerprint;
+- **Selection bias**: selected data may only be "same topic", not "same teacher";
+- **Unattainability of strong approximation**: pointwise agreement on continuous inputs is usually impossible;
+- **Legal and ethical**: extracting a teacher's behavior may involve model stealing, data licensing, and copyright; fingerprints could also enable unauthorized replication;
+- **Fingerprint ≠ watermark**: a watermark is a deliberately embedded signal, while a fingerprint is a statistical property of the behavior distribution, detected differently.
+
+## 8. Related Work
+
+- Knowledge distillation: Hinton et al. (2015), Kim & Rush (2016);
+- Quantization: Jacob et al. (2018), GPTQ (Frantar et al., 2023), AWQ (Lin et al., 2024), SmoothQuant (Xiao et al., 2023);
+- Pruning: Han et al. (2015), SparseGPT (Frantar & Alistarh, 2023);
+- Dataset distillation: Wang et al. (2020);
+- Data selection: DoReMi (Xie et al., 2023), DSIR (Xie et al., 2023);
+- Model extraction and fingerprinting: Tramèr et al. (2016), Adi et al. (2018), Maini et al. (2021);
+- Voiceprints and speaker embeddings: Snyder et al. (2018);
+- Watermarking: Kirchenbauer et al. (2023).
+
+## 9. Roadmap
+
+| Version | Goal | Criterion |
+| --- | --- | --- |
+| v0.1 | strong/weak fidelity metrics | reproducible metrics |
+| v0.2 | few-shot fingerprint prototype | fingerprint stable on held-out prompts |
+| v0.3 | data selection + student training | beats random selection with few samples |
+| v0.4 | conditioning fingerprint | conditional injection changes outputs controllably |
+| v1.0 | full report | compression ratio, data efficiency, robustness |
+
+## 10. TODO
+
+- [ ] Define a sampling protocol for the "application input range"
+- [ ] Build few-shot teacher output sets
+- [ ] Implement the fingerprint discriminator
+- [ ] Compare conditioning vs data selection
+- [ ] Assess legal and ethical boundaries
+
+## 11. Glossary
+
+| Term | Meaning |
+| --- | --- |
+| Strong-approximation compression | pointwise (or within-tolerance) agreement on the input range |
+| Weak-approximation compression | semantic/effective agreement, outputs may differ |
+| Teacher fingerprint | statistical behavior features extracted from a few outputs |
+| Data selection | filtering a teacher-like subset from a general corpus by fingerprint |
+| Conditioning fingerprint | using the fingerprint as a conditioning input to influence generation |
+
+## 12. References
+
+1. Hinton, G., Vinyals, O., & Dean, J. (2015). Distilling the Knowledge in a Neural Network. arXiv:1503.02531.
+2. Kim, Y., & Rush, A. M. (2016). Sequence-Level Knowledge Distillation. *EMNLP 2016*.
+3. Jacob, B., Kligys, S., Chen, B., et al. (2018). Quantization and Training of Neural Networks for Efficient Integer-Arithmetic-Only Inference. *CVPR 2018*.
+4. Frantar, E., Ashkboos, S., Hoefler, T., & Alistarh, D. (2023). GPTQ: Accurate Post-Training Quantization for Generative Pre-trained Transformers. *ICLR 2023*.
+5. Lin, J., Tang, J., Tang, H., et al. (2024). AWQ: Activation-aware Weight Quantization for LLM Compression and Acceleration. *MLSys 2024*.
+6. Xiao, G., Lin, J., Seznec, M., et al. (2023). SmoothQuant: Accurate and Efficient Post-Training Quantization for Large Language Models. *ICML 2023*.
+7. Han, S., Mao, H., & Dally, W. J. (2015). Deep Compression: Compressing Deep Neural Networks with Pruning, Trained Quantization and Huffman Coding. *ICLR 2016*.
+8. Frantar, E., & Alistarh, D. (2023). SparseGPT: Massive Language Models Can Be Accurately Pruned in One-Shot. *ICML 2023*.
+9. Wang, T., Zhu, J.-Y., Torralba, A., & Efros, A. A. (2020). Dataset Distillation. arXiv:1811.10959.
+10. Xie, S. M., Pham, H., Dong, X., et al. (2023). DoReMi: Optimizing Data Mixtures Speeds Up Language Model Pretraining. *NeurIPS 2023*.
+11. Xie, S. M., Santurkar, S., Ma, T., & Liang, P. (2023). Data Selection for Language Models via Importance Resampling. *NeurIPS 2023*.
+12. Tramèr, F., Zhang, F., Juels, A., Reiter, M. K., & Ristenpart, T. (2016). Stealing Machine Learning Models via Prediction APIs. *USENIX Security 2016*.
+13. Adi, Y., Baum, C., Cisse, M., Pinkas, B., & Keshet, J. (2018). Turning Your Weakness Into a Strength: Watermarking Deep Neural Networks by Backdooring. *USENIX Security 2018*.
+14. Maini, P., Yaghini, M., & Papernot, N. (2021). Dataset Inference: Ownership Resolution in Machine Learning. *ICLR 2021*.
+15. Snyder, D., Garcia-Romero, D., Sell, G., Povey, D., & Khudanpur, S. (2018). X-Vectors: Robust DNN Embeddings for Speaker Recognition. *ICASSP 2018*.
+16. Kirchenbauer, J., Geiping, J., Wen, Y., et al. (2023). A Watermark for Large Language Models. *ICML 2023*.
+
+## 13. Changelog
+
+| Date | Change |
+| --- | --- |
+| 2026-11-29 | First draft: strong/weak approximation definitions, existing schemes, the unused-space observation, the few-shot teacher fingerprint scheme, and evaluation |

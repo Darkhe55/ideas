@@ -39,6 +39,7 @@
 | MLP 的结构升阶 | 扩展中途版 | [MLP 的结构升阶](docs/扩展中途版/MLP的结构升阶.md) | [Higher-Order Structure of MLP](docs/en/extended/higher-order-structure-of-mlp.md) |
 | Transformer 的隐式信息表示 | 扩展中途版 | [Transformer 的隐式信息表示](docs/扩展中途版/Transformer的隐式信息表示.md) | [Implicit Information Representation in Transformers](docs/en/extended/implicit-information-representation-in-transformers.md) |
 | 没实现自驱力时的模型伪 RSI 方法 | 扩展中途版 | [没实现自驱力时的模型伪 RSI 方法](docs/扩展中途版/没实现自驱力时的模型伪RSI方法.md) | [Pseudo-RSI Without Self-Drive](docs/en/extended/pseudo-rsi-without-self-drive.md) |
+| 语言模型的压缩方案 | 扩展中途版 | [语言模型的压缩方案](docs/扩展中途版/语言模型的压缩方案.md) | [Compression Schemes for Language Models](docs/en/extended/compression-schemes-for-language-models.md) |
 
 ## 写作约定
 
