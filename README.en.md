@@ -40,6 +40,7 @@ The three stage folders are **three stages of one document**, not three document
 | Implicit Information Representation in Transformers | In progress | [Transformer 的隐式信息表示](docs/扩展中途版/Transformer的隐式信息表示.md) | [Implicit Information Representation in Transformers](docs/en/extended/implicit-information-representation-in-transformers.md) |
 | Pseudo-RSI Without Self-Drive | In progress | [没实现自驱力时的模型伪 RSI 方法](docs/扩展中途版/没实现自驱力时的模型伪RSI方法.md) | [Pseudo-RSI Without Self-Drive](docs/en/extended/pseudo-rsi-without-self-drive.md) |
 | Compression Schemes for Language Models | In progress | [语言模型的压缩方案](docs/扩展中途版/语言模型的压缩方案.md) | [Compression Schemes for Language Models](docs/en/extended/compression-schemes-for-language-models.md) |
+| Deep Learning and Euler's Method | In progress | [深度学习与欧拉折线法](docs/扩展中途版/深度学习与欧拉折线法.md) | [Deep Learning and Euler's Method](docs/en/extended/deep-learning-and-euler-method.md) |
 
 ## Conventions
 

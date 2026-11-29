@@ -40,6 +40,7 @@
 | Transformer 的隐式信息表示 | 扩展中途版 | [Transformer 的隐式信息表示](docs/扩展中途版/Transformer的隐式信息表示.md) | [Implicit Information Representation in Transformers](docs/en/extended/implicit-information-representation-in-transformers.md) |
 | 没实现自驱力时的模型伪 RSI 方法 | 扩展中途版 | [没实现自驱力时的模型伪 RSI 方法](docs/扩展中途版/没实现自驱力时的模型伪RSI方法.md) | [Pseudo-RSI Without Self-Drive](docs/en/extended/pseudo-rsi-without-self-drive.md) |
 | 语言模型的压缩方案 | 扩展中途版 | [语言模型的压缩方案](docs/扩展中途版/语言模型的压缩方案.md) | [Compression Schemes for Language Models](docs/en/extended/compression-schemes-for-language-models.md) |
+| 深度学习与欧拉折线法 | 扩展中途版 | [深度学习与欧拉折线法](docs/扩展中途版/深度学习与欧拉折线法.md) | [Deep Learning and Euler's Method](docs/en/extended/deep-learning-and-euler-method.md) |
 
 ## 写作约定
 
