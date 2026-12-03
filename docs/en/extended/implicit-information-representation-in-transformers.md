@@ -124,7 +124,7 @@ of dimension $|S| - 1$.
 1. for every $P \in \mathcal{F}(S, T)$, $P(\operatorname{aff}(S)) = P(\operatorname{aff}(T))$;
 2. for any vertex subset $U$ with $|U| > k+1$, if $S \nsubseteq U$ and $T \nsubseteq U$, then some $P \in \mathcal{F}(S, T)$ satisfies $P(\operatorname{aff}(U)) \ne P(\operatorname{aff}(S))$.
 
-> Note: $|S| > k+1$ ensures that projecting into $\mathbb{R}^k$ does not exceed the sub-simplex dimension and leaves enough vertices for the construction. Here "projection" means a linear map into a lower-dimensional space, not necessarily an idempotent projection. Excluding $S \subseteq U$ or $T \subseteq U$ is necessary: in these cases $P(\operatorname{aff}(U)) \supseteq P(\operatorname{aff}(S))$, and all images lie in $\mathbb{R}^k$, so the images must coincide (see 4.4). Also, "images coincide" here means **exact coincidence of affine images**, not the Procrustes distance or CKA similarity of §2; the proposition serves the zero-model intuition that geometric similarity is insufficient to carry semantic distinctions, and is not a direct claim about real KV shapes (see the scope caveat in §7).
+> Note: $|S| > k+1$ ensures that projecting into $\mathbb{R}^k$ does not exceed the sub-simplex dimension and leaves enough vertices for the construction. Here "projection" means a linear map into a lower-dimensional space, not necessarily an idempotent projection. In the non-degenerate family of Proposition 2, excluding $S \subseteq U$ or $T \subseteq U$ is necessary: since $P(\operatorname{aff}(S)) = \mathbb{R}^k$, in these cases $P(\operatorname{aff}(U)) \supseteq P(\operatorname{aff}(S))$, and all images lie in $\mathbb{R}^k$, so the images must coincide (see 4.4); under degenerate projections, strict containment may be distinguishable. Also, "images coincide" here means **exact coincidence of affine images**, not the Procrustes distance or CKA similarity of §2; the proposition serves the zero-model intuition that geometric similarity is insufficient to carry semantic distinctions, and is not a direct claim about real KV shapes (see the scope caveat in §7).
 
 ### 4.3 Construction and Proof
 
@@ -155,15 +155,29 @@ and map the remaining elements of $S$, the remaining elements of $T$, and vertic
 
 Then no vertex of $U$ coming from $S$ or $T$ maps to $q^*$ (they are not $s^*, t^*$), and the remaining vertices of $U$ are also arranged to avoid $q^*$. Hence $P(\operatorname{aff}(U))$ does not contain $q^*$, while $P(\operatorname{aff}(S)) = \operatorname{aff}(Q)$ does; they differ. $\square$
 
-### 4.4 Degenerate Case: Containment Is Invisible under Such Projections
+### 4.4 Degenerate Case: When Containment Is Invisible
 
-If $S \subseteq U$, then $\operatorname{aff}(U) \supseteq \operatorname{aff}(S)$, so for any linear $P$, $P(\operatorname{aff}(U)) \supseteq P(\operatorname{aff}(S))$; and all images lie in $\mathbb{R}^k = \operatorname{aff}(Q)$, so $P(\operatorname{aff}(U)) = \operatorname{aff}(Q) = P(\operatorname{aff}(S))$. In other words, **containment cannot be distinguished by this class of projections**.
+In the non-degenerate family $\mathcal{F}(S,T)$ of Proposition 2, $P(\operatorname{aff}(S)) = \operatorname{aff}(Q) = \mathbb{R}^k$. If $S \subseteq U$, then
 
-This is not a defect of the proof but a direct consequence of the simplex symmetry: the simplex embedding itself carries no semantic distinction beyond "which subsets contain which".
+$$
+P(\operatorname{aff}(U)) \supseteq P(\operatorname{aff}(S)) = \mathbb{R}^k,
+$$
+
+and since $P(\operatorname{aff}(U)) \subseteq \mathbb{R}^k$, we get $P(\operatorname{aff}(U)) = P(\operatorname{aff}(S))$. Hence within this family, a $U$ containing $S$ cannot be distinguished, and condition 2 of Proposition 2 must exclude $S \subseteq U$.
+
+But "containment is invisible" holds only for the non-degenerate family and does not extend to all projections. If $P(\operatorname{aff}(S))$ is a proper affine subspace of $\mathbb{R}^k$ (e.g. $|S| \le k$, or $P$ is not surjective on $\operatorname{aff}(S)$), strict containment provides a new distinguishable direction: take $u \in U \setminus S$; for vertex subsets $e_u \notin \operatorname{aff}(S)$, so there is a linear functional that is constant on $\operatorname{aff}(S)$ and takes a different value at $u$, giving
+
+$$
+P(\operatorname{aff}(U)) \supsetneq P(\operatorname{aff}(S)).
+$$
+
+This is exactly the role of "one extra point": **under degenerate projections, strict containment becomes distinguishable**. If we also require $P(\operatorname{aff}(S)) = P(\operatorname{aff}(T))$, the extra vertex must lie outside $\operatorname{aff}(S \cup T)$; otherwise its image is covered by that of $T$ and it still cannot be distinguished. In other words, the key is not "the sets are unequal" but **whether the extra vertex adds a new affine direction**.
+
+So the accurate statement is: containment is invisible in the non-degenerate family of Proposition 2, but may be visible under degenerate projections; the earlier absolute formulation conflated the two and was wrong.
 
 ### 4.5 Implication
 
-- in the regular simplex, any two sub-simplices can be flattened into the same shape by a family of projections, while the same family contains projections separating a third one (as long as it does not contain the first two);
+- in the regular simplex, any two sub-simplices can be flattened into the same shape by a family of projections, while the same non-degenerate family contains projections separating a third one (as long as it does not contain the first two);
 - the symmetry is so strong that projections can "erase" any two subsets — **shape similarity alone does not constitute semantic distinction**;
 - therefore the "profession shape vs species shape" observed in a Transformer can only be the result of training sculpting the symmetric simplex geometry, not something the embedding geometry provides for free.
 
@@ -263,3 +277,4 @@ Training gradually sculpts the prior-free simplex geometry into a layered shape:
 | 2026-11-28 | First draft: shape observation, simplex uniqueness, the projection-family proposition, and implications for Transformers |
 | 2026-11-28 | Review: formalized "prior-free" as permutation symmetry; clarified "projection" and the zero-model boundary; added references on representation geometry and coding theory |
 | 2026-11-30 | Review: clarified that "images coincide" in Proposition 2 means exact coincidence of affine images, not Procrustes/CKA; fixed the construction to "at least k+1 elements" |
+| 2026-12-03 | Fixed 4.4: containment is invisible only in the non-degenerate family of Proposition 2; under degenerate projections strict containment is distinguishable when the extra vertex adds a new affine direction |

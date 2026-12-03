@@ -124,7 +124,7 @@ $$
 1. 对任意 $P \in \mathcal{F}(S, T)$，都有 $P(\operatorname{aff}(S)) = P(\operatorname{aff}(T))$；
 2. 对任意顶点子集 $U$，$|U| > k+1$，只要 $S \nsubseteq U$ 且 $T \nsubseteq U$，就存在 $P \in \mathcal{F}(S, T)$ 使得 $P(\operatorname{aff}(U)) \ne P(\operatorname{aff}(S))$。
 
-> 说明：条件 $|S| > k+1$ 保证投影到 $\mathbb{R}^k$ 时不超过子单形的维数，同时给构造留出足够顶点。这里的“投影”指到低维空间的线性映射，不要求是幂等投影。排除 $S \subseteq U$ 或 $T \subseteq U$ 是必要的：这两种情况下 $P(\operatorname{aff}(U)) \supseteq P(\operatorname{aff}(S))$，而所有像都落在 $\mathbb{R}^k$ 里，像必然相等（见 4.4）。另外，这里的“像相等”是**仿射像的精确重合**，不是 §2 的 Procrustes 距离或 CKA 相似度；命题服务于“几何相似不足以承载语义区分”的零模型直觉，不能直接当作真实 KV 形状的结论（见 §7 的适用边界）。
+> 说明：条件 $|S| > k+1$ 保证投影到 $\mathbb{R}^k$ 时不超过子单形的维数，同时给构造留出足够顶点。这里的“投影”指到低维空间的线性映射，不要求是幂等投影。在命题 2 的非退化族里，排除 $S \subseteq U$ 或 $T \subseteq U$ 是必要的：因为 $P(\operatorname{aff}(S)) = \mathbb{R}^k$，这两种情况下 $P(\operatorname{aff}(U)) \supseteq P(\operatorname{aff}(S))$，而所有像都落在 $\mathbb{R}^k$ 里，像必然相等（见 4.4）；退化投影下严格包含可能可区分。另外，这里的“像相等”是**仿射像的精确重合**，不是 §2 的 Procrustes 距离或 CKA 相似度；命题服务于“几何相似不足以承载语义区分”的零模型直觉，不能直接当作真实 KV 形状的结论（见 §7 的适用边界）。
 
 ### 4.3 构造与证明
 
@@ -155,15 +155,29 @@ $$
 
 于是 $U$ 中来自 $S$ 或 $T$ 的顶点都不会映到 $q^*$（它们不是 $s^*, t^*$），$U$ 的其余顶点也被安排避开 $q^*$。因此 $P(\operatorname{aff}(U))$ 不包含 $q^*$，而 $P(\operatorname{aff}(S)) = \operatorname{aff}(Q)$ 包含 $q^*$，两者不等。$\square$
 
-### 4.4 退化情形：包含关系在投影下不可见
+### 4.4 退化情形：包含关系何时不可见
 
-若 $S \subseteq U$，则 $\operatorname{aff}(U) \supseteq \operatorname{aff}(S)$，于是对任意线性 $P$ 有 $P(\operatorname{aff}(U)) \supseteq P(\operatorname{aff}(S))$；而所有像都落在 $\mathbb{R}^k = \operatorname{aff}(Q)$ 内，所以 $P(\operatorname{aff}(U)) = \operatorname{aff}(Q) = P(\operatorname{aff}(S))$。也就是说，**包含关系不可能被这类投影区分**。
+在命题 2 的非退化族 $\mathcal{F}(S,T)$ 里，$P(\operatorname{aff}(S)) = \operatorname{aff}(Q) = \mathbb{R}^k$。若 $S \subseteq U$，则
 
-这不是证明的缺陷，而是单形对称性的直接体现：它说明单形嵌入本身不携带任何“哪些子集包含哪些子集”之外的语义区分。
+$$
+P(\operatorname{aff}(U)) \supseteq P(\operatorname{aff}(S)) = \mathbb{R}^k,
+$$
+
+而 $P(\operatorname{aff}(U)) \subseteq \mathbb{R}^k$，所以 $P(\operatorname{aff}(U)) = P(\operatorname{aff}(S))$。因此在这个族里，包含 $S$ 的 $U$ 无法被区分，命题 2 的条件 2 必须排除 $S \subseteq U$。
+
+但“包含关系不可见”只对非退化族成立，不能推广到所有投影。若 $P(\operatorname{aff}(S))$ 只是 $\mathbb{R}^k$ 的真仿射子空间（例如 $|S| \le k$，或 $P$ 在 $\operatorname{aff}(S)$ 上不是满射），则严格包含会给出新的可区分方向：取 $u \in U \setminus S$，对顶点子集有 $e_u \notin \operatorname{aff}(S)$，于是存在线性泛函在 $\operatorname{aff}(S)$ 上为常数、在 $u$ 处取不同值，从而
+
+$$
+P(\operatorname{aff}(U)) \supsetneq P(\operatorname{aff}(S)).
+$$
+
+这正是“多一个点”的作用：**在退化投影下，严格包含反而可区分**。不过，若还要求 $P(\operatorname{aff}(S)) = P(\operatorname{aff}(T))$，则额外顶点必须不在 $\operatorname{aff}(S \cup T)$ 内，否则它会被 $T$ 的像覆盖，仍然无法区分。换句话说，关键不是“集合是否相等”，而是**额外顶点是否带来新的仿射方向**。
+
+所以更准确的说法是：包含关系在命题 2 的非退化族里不可见，在退化投影下则可能可见；原先把两者混为一谈的绝对表述是不对的。
 
 ### 4.5 含义
 
-- 在正则单形里，任意两个子单形都能被一族投影压成同一形状；同一族里又存在投影区分第三个（只要它不包含前两个）；
+- 在正则单形里，任意两个子单形都能被一族投影压成同一形状；同一非退化族里又存在投影区分第三个（只要它不包含前两个）；
 - 单形的对称性极强：投影能“抹平”任意两个子集，说明**形状相似性本身不构成语义区分**；
 - 因此 Transformer 中观察到的“职业形状 vs 物种形状”，只能是训练把对称的单形几何塑造成的结果，而不是嵌入几何自动给出的。
 
@@ -263,3 +277,4 @@ $$
 | 2026-11-28 | 初稿：形状观察、单形唯一性、投影族命题与 Transformer 启示 |
 | 2026-11-28 | 校订：把“无先验”形式化为置换对称；补充“投影”与零模型边界说明；补引表示几何与编码理论文献 |
 | 2026-11-30 | 校订：说明命题 2 的“像相等”是仿射像精确重合而非 Procrustes/CKA；构造中改为“至少 k+1 个元素” |
+| 2026-12-03 | 修正 4.4：包含关系只在命题 2 的非退化族中不可见；退化投影下严格包含可区分，额外顶点需带来新仿射方向 |
